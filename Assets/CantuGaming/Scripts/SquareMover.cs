@@ -8,6 +8,26 @@ public class SquareMover : MonoBehaviour
 
     private Rigidbody2D body;
     private Vector2 direction;
+    private float slowdownMultiplier = 1f;
+    private float slowdownEndTime;
+    private Vector2 knockbackVelocity;
+    private float knockbackEndTime;
+
+    public void ApplyTemporarySlowdown(float multiplier, float duration)
+    {
+        if (Time.time < slowdownEndTime) return;
+
+        slowdownMultiplier = Mathf.Clamp01(multiplier);
+        slowdownEndTime = Time.time + Mathf.Max(0f, duration);
+    }
+
+    public void ApplyKnockback(Vector2 direction, float intensity, float duration)
+    {
+        if (direction.sqrMagnitude < 0.0001f || intensity <= 0f || duration <= 0f) return;
+
+        knockbackVelocity = direction.normalized * intensity;
+        knockbackEndTime = Time.time + duration;
+    }
 
     private void Awake()
     {
@@ -29,7 +49,10 @@ public class SquareMover : MonoBehaviour
 
     private void FixedUpdate()
     {
-        body.linearVelocity = direction * speed;
+        float currentMultiplier = Time.time < slowdownEndTime ? slowdownMultiplier : 1f;
+        body.linearVelocity = Time.time < knockbackEndTime
+            ? knockbackVelocity
+            : direction * speed * currentMultiplier;
 
         // Solo rotamos si el personaje realmente se está moviendo
         if (direction != Vector2.zero)

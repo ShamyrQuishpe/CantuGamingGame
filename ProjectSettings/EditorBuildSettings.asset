@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/CantuGaming/Scenes/Plaza.unity
     guid: a3fc0b0ba5969a244b96b31a3162ec8a
+  - enabled: 1
+    path: Assets/CantuGaming/Scenes/Barrio.unity
+    guid: db0362b7aaf573243abc95a2ae2726b8
   m_configObjects: {}

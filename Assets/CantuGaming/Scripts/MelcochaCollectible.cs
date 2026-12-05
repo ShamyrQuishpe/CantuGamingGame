@@ -3,6 +3,8 @@ using UnityEngine;
 public class MelcochaCollectible : MonoBehaviour
 {
     [SerializeField] private int points = 200;
+    [SerializeField] private CollectionBurst2D collectionBurst;
+    [SerializeField] private Color[] particleColors;
 
     private MelcochaSpawner spawner;
     private ScoreManager scoreManager;
@@ -21,6 +23,7 @@ public class MelcochaCollectible : MonoBehaviour
         if (collected || other.GetComponent<SquareMover>() == null) return;
 
         collected = true;
+        CollectionBurst2D.Spawn(collectionBurst, transform.position, particleColors);
         scoreManager?.AddPoints(points);
         gameAudio?.PlayMelcocha();
         spawner?.SpawnReplacement();

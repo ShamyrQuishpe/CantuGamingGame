@@ -5,6 +5,7 @@ public class ShieldPickup2D : MonoBehaviour
 {
     private ShieldPickupSpawner spawner;
     private PlayerShield2D playerShield;
+    private CollectionBurst2D collectionBurst;
     private bool collected;
 
     private void Awake()
@@ -29,10 +30,11 @@ public class ShieldPickup2D : MonoBehaviour
         pickupCollider.size = Vector2.one * 1.8f;
     }
 
-    public void Initialize(ShieldPickupSpawner owner, PlayerShield2D shield)
+    public void Initialize(ShieldPickupSpawner owner, PlayerShield2D shield, CollectionBurst2D burst)
     {
         spawner = owner;
         playerShield = shield;
+        collectionBurst = burst;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -42,6 +44,7 @@ public class ShieldPickup2D : MonoBehaviour
         if (shield == null || shield != playerShield || !shield.TryActivate()) return;
 
         collected = true;
+        CollectionBurst2D.Spawn(collectionBurst, transform.position, Color.white);
         spawner?.PickupCollected(this);
         Destroy(gameObject);
     }

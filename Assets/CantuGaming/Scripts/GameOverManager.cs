@@ -4,6 +4,9 @@ using UnityEngine.SceneManagement;
 
 public class GameOverManager : MonoBehaviour
 {
+    private const string FirstScene = "Plaza";
+    private const string SecondScene = "Barrio";
+
     public enum MatchResult { None, Victory, Defeat }
 
     [Header("Partida")]
@@ -67,8 +70,10 @@ public class GameOverManager : MonoBehaviour
     {
         if (!IsGameOver) return;
 
+        Scene currentScene = SceneManager.GetActiveScene();
+        string nextScene = currentScene.name == FirstScene ? SecondScene : FirstScene;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(nextScene) ? nextScene : currentScene.name);
     }
 
     private void OnDestroy()

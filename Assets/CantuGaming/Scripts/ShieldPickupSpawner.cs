@@ -5,6 +5,7 @@ using UnityEngine.Tilemaps;
 public class ShieldPickupSpawner : MonoBehaviour
 {
     [SerializeField] private PlayerShield2D playerShield;
+    [SerializeField] private CollectionBurst2D collectionBurst;
     [SerializeField] private Tilemap floorTilemap;
     [SerializeField] private Tilemap obstacleTilemap;
     [SerializeField, Min(1f)] private float spawnRadius = 5f;
@@ -49,7 +50,7 @@ public class ShieldPickupSpawner : MonoBehaviour
         GameObject cube = new GameObject("Cubito blanco (escudo)");
         cube.transform.position = chosen;
         activePickup = cube.AddComponent<ShieldPickup2D>();
-        activePickup.Initialize(this, playerShield);
+        activePickup.Initialize(this, playerShield, collectionBurst);
     }
 
     private bool TryChooseFreePosition(float maxDistance, out Vector3 chosen)
