@@ -7,6 +7,7 @@ public class GuardianDevilKnockbackOnContact : MonoBehaviour
     [SerializeField, Min(0f)] private float knockbackIntensity = 6f;
     [SerializeField, Min(0f)] private float knockbackDuration = 0.15f;
     [SerializeField, Min(0f)] private float hitCooldown = 2f;
+    [SerializeField] private Color hitColor = new Color(0.35f, 1f, 0.4f);
 
     private float nextHitTime;
 
@@ -28,8 +29,12 @@ public class GuardianDevilKnockbackOnContact : MonoBehaviour
         if (player == null) return;
 
         nextHitTime = Time.time + hitCooldown;
+        HitReaction2D.ImpactWave(transform.position, player.transform.position, hitColor, 1.3f);
+        HitReaction2D.Play(this, Color.white, 0.6f);
         PlayerShield2D shield = player.GetComponent<PlayerShield2D>();
         if (shield != null && shield.TryAbsorbHit()) return;
+
+        HitReaction2D.Play(player, hitColor, 1.4f);
 
         Vector2 direction = (Vector2)player.transform.position - (Vector2)transform.position;
         if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;

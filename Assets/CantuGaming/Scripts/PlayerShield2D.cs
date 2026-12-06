@@ -14,7 +14,9 @@ public class PlayerShield2D : MonoBehaviour
     private SpriteRenderer[] sparks;
     private Vector2[] sparkDirections;
     private Material ringMaterial;
+    private LineRenderer ringLine;
     private float sparkTime;
+    private float ringAge;
 
     public bool HasShield { get; private set; }
     public event Action ShieldConsumed;
@@ -30,7 +32,9 @@ public class PlayerShield2D : MonoBehaviour
         if (HasShield) return false;
 
         HasShield = true;
+        ringAge = 0f;
         ring.SetActive(true);
+        AnimateRing();
         BurstSparks();
         return true;
     }
@@ -50,9 +54,9 @@ public class PlayerShield2D : MonoBehaviour
     {
         ring = new GameObject("Circulo del escudo");
         ring.transform.SetParent(transform, false);
-        // Cantuña está escalado en la escena; el círculo conserva tamaño de mundo.
         ring.transform.localScale = UnscaledChildSize();
         LineRenderer line = ring.AddComponent<LineRenderer>();
+        ringLine = line;
         line.useWorldSpace = false;
         line.loop = true;
         line.positionCount = 48;
@@ -113,11 +117,32 @@ public class PlayerShield2D : MonoBehaviour
 
     private void Update()
     {
+        if (HasShield) AnimateRing();
         if (sparkTime <= 0f) return;
 
         sparkTime = Mathf.Max(0f, sparkTime - Time.deltaTime);
         UpdateSparks(1f - sparkTime / SparkDuration);
         if (sparkTime == 0f) sparkRoot.SetActive(false);
+    }
+
+    
+    private void AnimateRing()
+    {
+        ringAge += Time.deltaTime;
+        float grow = Mathf.Clamp01(ringAge / 0.3f);
+        float pop = grow >= 1f ? 1f : 1f + 2.70158f * Mathf.Pow(grow - 1f, 3f) + 1.70158f * Mathf.Pow(grow - 1f, 2f);
+        float pulse = Mathf.Sin(ringAge * 4f);
+
+        Vector3 baseScale = UnscaledChildSize();
+        ring.transform.localScale = baseScale * Mathf.Max(0f, pop) * (1f + pulse * 0.04f);
+        ring.transform.localRotation = Quaternion.Inverse(transform.rotation);
+
+        float width = ringWidth * (1f + 0.35f * pulse);
+        ringLine.startWidth = width;
+        ringLine.endWidth = width;
+        Color color = new Color(0.6f, 0.95f, 1f, Mathf.Lerp(0.65f, 0.95f, 0.5f + 0.5f * pulse));
+        ringLine.startColor = color;
+        ringLine.endColor = color;
     }
 
     private void UpdateSparks(float progress)
