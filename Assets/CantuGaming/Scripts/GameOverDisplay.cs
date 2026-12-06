@@ -103,7 +103,7 @@ public class GameOverDisplay : MonoBehaviour
         bool narrow = Screen.width < 400;
         float boxWidth = Mathf.Max(0f, Mathf.Min(190f, (Screen.width - 36f) * 0.5f));
         timerStyle.fontSize = narrow ? 16 : 20;
-        holderStyle.fontSize = narrow ? 17 : 20;
+        holderStyle.fontSize = narrow ? 15 : 17;
 
         int secondsLeft = Mathf.CeilToInt(gameOverManager.RemainingTime);
         timerStyle.normal.textColor = secondsLeft <= 10 ? new Color(1f, 0.45f, 0.35f) : Color.white;
@@ -124,8 +124,8 @@ public class GameOverDisplay : MonoBehaviour
         }
 
         holderStyle.normal.textColor = holderColor;
-        float holderWidth = Mathf.Max(0f, Mathf.Min(400f, Screen.width - 24f));
-        GUI.Box(new Rect((Screen.width - holderWidth) * 0.5f, 64f, holderWidth, 40f), holderText, holderStyle);
+        float holderWidth = Mathf.Max(0f, Mathf.Min(260f, Screen.width - 24f));
+        GUI.Box(new Rect((Screen.width - holderWidth) * 0.5f, Screen.height - 12f - 36f, holderWidth, 36f), holderText, holderStyle);
     }
 
     private void DrawTransferFeedback()
@@ -136,7 +136,7 @@ public class GameOverDisplay : MonoBehaviour
 
         float opacity = 1f - Mathf.Clamp01(progress);
         float width = Mathf.Max(0f, Mathf.Min(400f, Screen.width - 24f));
-        Rect banner = new Rect((Screen.width - width) * 0.5f, 112f, width, 50f);
+        Rect banner = new Rect((Screen.width - width) * 0.5f, Screen.height - 12f - 36f - 54f, width, 50f);
         DrawSolid(banner, new Color(feedbackColor.r, feedbackColor.g, feedbackColor.b, 0.55f * opacity));
         feedbackStyle.fontSize = Screen.width < 400 ? 18 : 22;
         Color previous = GUI.color;

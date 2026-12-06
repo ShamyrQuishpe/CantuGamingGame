@@ -9,6 +9,20 @@ public class CameraFollow2D : MonoBehaviour
     private float cameraZ;
     private Camera viewCamera;
 
+    private static float shakeAmount;
+    private static float shakeTime;
+    private static float shakeDuration;
+
+    // Sacudida corta de cámara para los choques.
+    public static void Shake(float amount, float duration)
+    {
+        if (amount <= 0f || duration <= 0f) return;
+        if (shakeTime > 0f && amount < shakeAmount * (shakeTime / shakeDuration)) return;
+        shakeAmount = amount;
+        shakeDuration = duration;
+        shakeTime = duration;
+    }
+
     public Transform Target => target;
 
     public void SetTarget(Transform followTarget)
@@ -37,7 +51,19 @@ public class CameraFollow2D : MonoBehaviour
             position.x = ClampOrCenter(position.x, min.x, max.x, halfWidth);
             position.y = ClampOrCenter(position.y, min.y, max.y, halfHeight);
         }
+        if (shakeTime > 0f)
+        {
+            shakeTime = Mathf.Max(0f, shakeTime - Time.unscaledDeltaTime);
+            Vector2 offset = Random.insideUnitCircle * shakeAmount * (shakeTime / shakeDuration);
+            position.x += offset.x;
+            position.y += offset.y;
+        }
         transform.position = position;
+    }
+
+    private void OnDisable()
+    {
+        shakeTime = 0f;
     }
 
     private static float ClampOrCenter(float value, float min, float max, float halfSize)
